@@ -1,0 +1,28 @@
+name: Western 005 name, HUD and embrace QA
+on:
+  push:
+    paths:
+      - 'western-stunt-lab-005-*.html'
+      - 'v005/**'
+      - 'tools/browser-005.mjs'
+      - '.github/workflows/western-005.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check v005/western-3d.mjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 > /tmp/western-http.log 2>&1 &
+      - run: node tools/browser-005.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: western-005-screens
+          path: qa-output/
