@@ -1,0 +1,28 @@
+name: Western 003 browser QA
+on:
+  push:
+    paths:
+      - 'western-stunt-lab-003-*.html'
+      - 'v003/**'
+      - 'tools/browser-003.mjs'
+      - '.github/workflows/western-003.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check v003/western-3d.mjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8000 > /tmp/western-http.log 2>&1 &
+      - run: node tools/browser-003.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: western-003-screens
+          path: qa-output/
